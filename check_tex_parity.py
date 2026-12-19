@@ -66,12 +66,15 @@ def check_table_extra() -> None:
 
 def check_section7_counts() -> None:
     assert VS["ast_zero_float"] == [0, 0, 0], f"AST zero-float failed: {VS['ast_zero_float']}"
+    d1 = ", ".join(str(c["d"]) for c in VS["theorem1_mod_half"]["cases"])
+    d2 = ", ".join(str(c["d"]) for c in VS["theorem2_two_prime"]["cases"])
+    d3 = ", ".join(str(c["d"]) for c in VS["theorem3_three_prime"]["cases"])
     checks = [
         f"all ${VS['orthogonality']['even_d_checked']}$ even integers $d \\le {VS['orthogonality']['max_d']}$",
-        f"across ${len(VS['theorem1_mod_half']['cases'])}$ degrees (${fmt_int_tex(VS['theorem1_mod_half']['total_subsets'])}$ subsets, $0$ mismatches)",
+        f"across ${len(VS['theorem1_mod_half']['cases'])}$ degrees (${fmt_int_tex(VS['theorem1_mod_half']['total_subsets'])}$ subsets, $0$ mismatches; $d \\in \\{{$" + d1 + r"$\}$)",
         f"exact Parseval identities on ${VS['theorem1_parseval_exact']['extremal_families_verified']}$ extremal families",
-        f"across ${len(VS['theorem2_two_prime']['cases'])}$ degrees (${fmt_int_tex(VS['theorem2_two_prime']['total_nonempty_subsets'])}$ nonempty subsets, $0$ failures)",
-        f"across ${len(VS['theorem3_three_prime']['cases'])}$ degrees (${fmt_int_tex(VS['theorem3_three_prime']['total_nonempty_subsets'])}$ nonempty subsets, $0$ failures)",
+        f"across ${len(VS['theorem2_two_prime']['cases'])}$ degrees (${fmt_int_tex(VS['theorem2_two_prime']['total_nonempty_subsets'])}$ nonempty subsets, $0$ failures; $d \\in \\{{$" + d2 + r"$\}$)",
+        f"across ${len(VS['theorem3_three_prime']['cases'])}$ degrees (${fmt_int_tex(VS['theorem3_three_prime']['total_nonempty_subsets'])}$ nonempty subsets, $0$ failures; $d \\in \\{{$" + d3 + r"$\}$)",
         f"${VS['theorem3_symbolic']['case2_tuples_checked']}$ symbolic Case~2 parameter tuples",
         f"across ${fmt_int_tex(VS['theorems4_5']['thm4_subsets_checked'])}$ and ${VS['theorems4_5']['thm5_odd_subsets_checked']}$ subsets",
         f"${HP['dps']}$-digit \\texttt{{mpmath}}",
