@@ -1,0 +1,442 @@
+{
+  "ast_zero_float": [
+    0,
+    0,
+    0
+  ],
+  "orthogonality": {
+    "even_d_checked": 120,
+    "max_d": 240
+  },
+  "theorem1_mod_half": {
+    "cases": [
+      {
+        "d": 2,
+        "num_divisors": 2,
+        "subsets_checked": 1,
+        "constant_mod_half_count": 1
+      },
+      {
+        "d": 4,
+        "num_divisors": 3,
+        "subsets_checked": 2,
+        "constant_mod_half_count": 2
+      },
+      {
+        "d": 6,
+        "num_divisors": 4,
+        "subsets_checked": 4,
+        "constant_mod_half_count": 2
+      },
+      {
+        "d": 8,
+        "num_divisors": 4,
+        "subsets_checked": 4,
+        "constant_mod_half_count": 2
+      },
+      {
+        "d": 10,
+        "num_divisors": 4,
+        "subsets_checked": 4,
+        "constant_mod_half_count": 2
+      },
+      {
+        "d": 12,
+        "num_divisors": 6,
+        "subsets_checked": 16,
+        "constant_mod_half_count": 2
+      },
+      {
+        "d": 14,
+        "num_divisors": 4,
+        "subsets_checked": 4,
+        "constant_mod_half_count": 2
+      },
+      {
+        "d": 16,
+        "num_divisors": 5,
+        "subsets_checked": 8,
+        "constant_mod_half_count": 2
+      },
+      {
+        "d": 18,
+        "num_divisors": 6,
+        "subsets_checked": 16,
+        "constant_mod_half_count": 2
+      },
+      {
+        "d": 20,
+        "num_divisors": 6,
+        "subsets_checked": 16,
+        "constant_mod_half_count": 2
+      },
+      {
+        "d": 24,
+        "num_divisors": 8,
+        "subsets_checked": 64,
+        "constant_mod_half_count": 2
+      },
+      {
+        "d": 28,
+        "num_divisors": 6,
+        "subsets_checked": 16,
+        "constant_mod_half_count": 2
+      },
+      {
+        "d": 30,
+        "num_divisors": 8,
+        "subsets_checked": 64,
+        "constant_mod_half_count": 2
+      },
+      {
+        "d": 32,
+        "num_divisors": 6,
+        "subsets_checked": 16,
+        "constant_mod_half_count": 2
+      },
+      {
+        "d": 36,
+        "num_divisors": 9,
+        "subsets_checked": 128,
+        "constant_mod_half_count": 2
+      },
+      {
+        "d": 40,
+        "num_divisors": 8,
+        "subsets_checked": 64,
+        "constant_mod_half_count": 2
+      },
+      {
+        "d": 42,
+        "num_divisors": 8,
+        "subsets_checked": 64,
+        "constant_mod_half_count": 2
+      },
+      {
+        "d": 48,
+        "num_divisors": 10,
+        "subsets_checked": 256,
+        "constant_mod_half_count": 2
+      },
+      {
+        "d": 54,
+        "num_divisors": 8,
+        "subsets_checked": 64,
+        "constant_mod_half_count": 2
+      },
+      {
+        "d": 60,
+        "num_divisors": 12,
+        "subsets_checked": 1024,
+        "constant_mod_half_count": 2
+      },
+      {
+        "d": 72,
+        "num_divisors": 12,
+        "subsets_checked": 1024,
+        "constant_mod_half_count": 2
+      }
+    ],
+    "total_subsets": 2859
+  },
+  "theorem1_parseval_exact": {
+    "extremal_families_verified": 20
+  },
+  "theorem2_two_prime": {
+    "cases": [
+      {
+        "d": 2,
+        "num_divisors": 2,
+        "nonempty_subsets": 0,
+        "mod2_nonzero_cop": 0,
+        "exact_cop": 0
+      },
+      {
+        "d": 4,
+        "num_divisors": 3,
+        "nonempty_subsets": 1,
+        "mod2_nonzero_cop": 0,
+        "exact_cop": 0
+      },
+      {
+        "d": 8,
+        "num_divisors": 4,
+        "nonempty_subsets": 3,
+        "mod2_nonzero_cop": 0,
+        "exact_cop": 0
+      },
+      {
+        "d": 16,
+        "num_divisors": 5,
+        "nonempty_subsets": 7,
+        "mod2_nonzero_cop": 0,
+        "exact_cop": 0
+      },
+      {
+        "d": 32,
+        "num_divisors": 6,
+        "nonempty_subsets": 15,
+        "mod2_nonzero_cop": 0,
+        "exact_cop": 0
+      },
+      {
+        "d": 6,
+        "num_divisors": 4,
+        "nonempty_subsets": 3,
+        "mod2_nonzero_cop": 0,
+        "exact_cop": 0
+      },
+      {
+        "d": 10,
+        "num_divisors": 4,
+        "nonempty_subsets": 3,
+        "mod2_nonzero_cop": 0,
+        "exact_cop": 0
+      },
+      {
+        "d": 12,
+        "num_divisors": 6,
+        "nonempty_subsets": 15,
+        "mod2_nonzero_cop": 0,
+        "exact_cop": 0
+      },
+      {
+        "d": 18,
+        "num_divisors": 6,
+        "nonempty_subsets": 15,
+        "mod2_nonzero_cop": 0,
+        "exact_cop": 0
+      },
+      {
+        "d": 20,
+        "num_divisors": 6,
+        "nonempty_subsets": 15,
+        "mod2_nonzero_cop": 0,
+        "exact_cop": 0
+      },
+      {
+        "d": 24,
+        "num_divisors": 8,
+        "nonempty_subsets": 63,
+        "mod2_nonzero_cop": 0,
+        "exact_cop": 0
+      },
+      {
+        "d": 28,
+        "num_divisors": 6,
+        "nonempty_subsets": 15,
+        "mod2_nonzero_cop": 0,
+        "exact_cop": 0
+      },
+      {
+        "d": 36,
+        "num_divisors": 9,
+        "nonempty_subsets": 127,
+        "mod2_nonzero_cop": 0,
+        "exact_cop": 0
+      },
+      {
+        "d": 40,
+        "num_divisors": 8,
+        "nonempty_subsets": 63,
+        "mod2_nonzero_cop": 0,
+        "exact_cop": 0
+      },
+      {
+        "d": 48,
+        "num_divisors": 10,
+        "nonempty_subsets": 255,
+        "mod2_nonzero_cop": 0,
+        "exact_cop": 0
+      },
+      {
+        "d": 50,
+        "num_divisors": 6,
+        "nonempty_subsets": 15,
+        "mod2_nonzero_cop": 0,
+        "exact_cop": 0
+      },
+      {
+        "d": 54,
+        "num_divisors": 8,
+        "nonempty_subsets": 63,
+        "mod2_nonzero_cop": 0,
+        "exact_cop": 0
+      },
+      {
+        "d": 72,
+        "num_divisors": 12,
+        "nonempty_subsets": 1023,
+        "mod2_nonzero_cop": 0,
+        "exact_cop": 0
+      },
+      {
+        "d": 100,
+        "num_divisors": 9,
+        "nonempty_subsets": 127,
+        "mod2_nonzero_cop": 0,
+        "exact_cop": 0
+      },
+      {
+        "d": 108,
+        "num_divisors": 12,
+        "nonempty_subsets": 1023,
+        "mod2_nonzero_cop": 0,
+        "exact_cop": 0
+      },
+      {
+        "d": 144,
+        "num_divisors": 15,
+        "nonempty_subsets": 8191,
+        "mod2_nonzero_cop": 0,
+        "exact_cop": 0
+      },
+      {
+        "d": 196,
+        "num_divisors": 9,
+        "nonempty_subsets": 127,
+        "mod2_nonzero_cop": 0,
+        "exact_cop": 0
+      },
+      {
+        "d": 200,
+        "num_divisors": 12,
+        "nonempty_subsets": 1023,
+        "mod2_nonzero_cop": 0,
+        "exact_cop": 0
+      },
+      {
+        "d": 216,
+        "num_divisors": 16,
+        "nonempty_subsets": 16383,
+        "mod2_nonzero_cop": 0,
+        "exact_cop": 0
+      }
+    ],
+    "total_nonempty_subsets": 28575
+  },
+  "theorem3_three_prime": {
+    "cases": [
+      {
+        "d": 30,
+        "num_divisors": 8,
+        "nonempty_subsets": 63,
+        "exact_cop": 0,
+        "modq_nonconst": 0
+      },
+      {
+        "d": 42,
+        "num_divisors": 8,
+        "nonempty_subsets": 63,
+        "exact_cop": 0,
+        "modq_nonconst": 0
+      },
+      {
+        "d": 60,
+        "num_divisors": 12,
+        "nonempty_subsets": 1023,
+        "exact_cop": 0,
+        "modq_nonconst": null
+      },
+      {
+        "d": 70,
+        "num_divisors": 8,
+        "nonempty_subsets": 63,
+        "exact_cop": 0,
+        "modq_nonconst": 0
+      },
+      {
+        "d": 84,
+        "num_divisors": 12,
+        "nonempty_subsets": 1023,
+        "exact_cop": 0,
+        "modq_nonconst": null
+      },
+      {
+        "d": 120,
+        "num_divisors": 16,
+        "nonempty_subsets": 16383,
+        "exact_cop": 0,
+        "modq_nonconst": null
+      },
+      {
+        "d": 140,
+        "num_divisors": 12,
+        "nonempty_subsets": 1023,
+        "exact_cop": 0,
+        "modq_nonconst": null
+      },
+      {
+        "d": 168,
+        "num_divisors": 16,
+        "nonempty_subsets": 16383,
+        "exact_cop": 0,
+        "modq_nonconst": null
+      },
+      {
+        "d": 280,
+        "num_divisors": 16,
+        "nonempty_subsets": 16383,
+        "exact_cop": 0,
+        "modq_nonconst": null
+      }
+    ],
+    "total_nonempty_subsets": 52407
+  },
+  "theorem3_symbolic": {
+    "case2_tuples_checked": 240
+  },
+  "theorems4_5": {
+    "thm4_subsets_checked": 4586,
+    "thm5_odd_subsets_checked": 199
+  },
+  "extra_exhaustive": {
+    "cases": [
+      {
+        "d": 210,
+        "num_divisors": 16,
+        "nonempty_subsets": 16383,
+        "exact_cop": 0,
+        "both_ext_cop": 0,
+        "mod_half_nonconst_checked": true,
+        "mod_half_nonconst": 0
+      },
+      {
+        "d": 330,
+        "num_divisors": 16,
+        "nonempty_subsets": 16383,
+        "exact_cop": 0,
+        "both_ext_cop": 0,
+        "mod_half_nonconst_checked": true,
+        "mod_half_nonconst": 0
+      },
+      {
+        "d": 462,
+        "num_divisors": 16,
+        "nonempty_subsets": 16383,
+        "exact_cop": 0,
+        "both_ext_cop": 0,
+        "mod_half_nonconst_checked": true,
+        "mod_half_nonconst": 0
+      },
+      {
+        "d": 144,
+        "num_divisors": 15,
+        "nonempty_subsets": 8191,
+        "exact_cop": 0,
+        "both_ext_cop": 0,
+        "mod_half_nonconst_checked": true,
+        "mod_half_nonconst": 0
+      },
+      {
+        "d": 396,
+        "num_divisors": 18,
+        "nonempty_subsets": 65535,
+        "exact_cop": 0,
+        "both_ext_cop": 0,
+        "mod_half_nonconst_checked": false,
+        "mod_half_nonconst": null
+      }
+    ]
+  }
+}

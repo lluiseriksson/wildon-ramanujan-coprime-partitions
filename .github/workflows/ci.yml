@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-and-checksums:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install mpmath pytest
+      - run: python verify_zero_float.py
+      - run: python hp_check.py
+      - run: python check_tex_parity.py
+      - run: pytest -W error -v
+      - run: sha256sum -c SHA256SUMS
+
+  lean:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake build WildonCoprime
+      - run: lake env lean AuditAxioms.lean > audit.log 2>&1 && cat audit.log
+      - name: Check no forbidden axioms
+        run: |
+          python3 -c '
+          txt = open("audit.log").read()
+          assert "sorryAx" not in txt, "sorryAx found"
+          assert "ofReduceBool" not in txt, "ofReduceBool found"
+          assert "trustCompiler" not in txt, "trustCompiler found"
+          lines = [l for l in txt.splitlines() if "depends on axioms:" in l or "does not depend on any axioms" in l]
+          assert len(lines) == 40, f"expected 40 axiom lines, got {len(lines)}"
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          for l in lines:
+              if "does not depend on any axioms" in l:
+                  continue
+              ax = l.split("[", 1)[1].split("]", 1)[0]
+              used = {x.strip() for x in ax.split(",") if x.strip()}
+              assert used <= allowed, f"forbidden axiom in {l}"
+          print("AXIOM_AUDIT_OK:", len(lines), "declarations")
+          '
+      - run: lake env leanchecker --fresh WildonCoprime

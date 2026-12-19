@@ -1,0 +1,6 @@
+name = "WildonCoprime"
+defaultTargets = ["WildonCoprime"]
+
+[[lean_lib]]
+name = "WildonCoprime"
+moreLeanArgs = ["-DwarningAsError=true"]

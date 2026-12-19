@@ -1,0 +1,513 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\calP}{\mathcal{P}}
+\newcommand{\calR}{\mathcal{R}}
+\newcommand{\calO}{\mathcal{O}}
+\DeclareMathOperator{\rad}{rad}
+\DeclareMathOperator{\lcm}{lcm}
+
+\title{Coprime Partitions of Ramanujan Sums:\\
+Exact Modulo-$d/2$ Rigidity and Unconditional Resolution of Wildon's Conjecture for $2^a p^b$ and $2^a p q$}
+\author{Lluis Eriksson}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $d \ge 2$ be an even integer, let $D$ be the set of positive divisors of $d$, and let $R_{rc}$ denote the Ramanujan sum indexed by $r, c \in D$. For $X \subseteq D$ containing $2$, let $\calP_X$ be the partition of $D \setminus \{d\}$ induced by the level sets of $c \mapsto \sum_{r \in X} R_{rc}$. A partition of $D \setminus \{d\}$ is called \emph{coprime} if the greatest common divisor of each of its parts is $1$. Wildon (2017/2020) conjectured that $\calP_X$ is coprime if and only if $X = D \setminus \{1\}$ or $X = D$, which rehabilitates Burnside's character-theoretic proof that every cyclic group $C_d$ of even composite order is a $B$-group, and proved this for $d = 2^n$, $d = 2^n p$, and $d = 2p^n$ ($p$ an odd prime).
+
+In this paper we establish five unconditional analytical results on Wildon's conjecture and clarify its exact scope:
+(1) For \emph{every} even $d = 2^a m$ ($a \ge 1$, $m$ odd), we classify via discrete Fourier analysis and Parseval's identity all subsets $Y = D \setminus (X \cup \{1\}) \subseteq D \setminus \{1,2\}$ for which $S_Y(c) = \sum_{r \in Y} R_{rc}$ is constant modulo $d/2$ on $D \setminus \{d\}$: precisely $Y = \emptyset$, $Y = \{r \mid m : r > 1\}$ (when $a = 1, m > 1$), and $Y = \{2^a s : s \mid m\}$ (when $a \ge 2$). In particular, no nonempty $Y$ is constant modulo $d$, and Wildon's conjecture reduces in full generality to showing that coprimality modulo $d/2$ forces constancy modulo $d/2$.
+(2) We prove Wildon's conjecture unconditionally for all $d = 2^a p^b$ ($a \ge 1$, $b \ge 0$, $p$ an odd prime), strengthening all three cases of Wildon's proposition via a direct modulo-$2$ parity argument (for $b \ge 1$, even the modulo-$2$ coarsening forces $S_Y \equiv 0 \pmod{2}$).
+(3) We prove Wildon's conjecture unconditionally for all $d = 2^a p q$ ($a \ge 1$, distinct odd primes $p, q$), establishing the first infinite family of three-prime even integers (and for $a = 1$, proving the stronger result that no nonempty $Y$ yields a nonconstant coprime partition modulo $\max(p,q)$).
+(4) We prove universal elimination theorems for every even $d = 2^a m$: no nonempty $Y$ that is purely odd, purely divisible by $4$, or (when $a \ge 2$) contains at least one even divisor with $\max_{r \in Y} v_2(r) < a$ can yield a coprime partition.
+(5) We state the resulting Burnside $B$-group corollary for composite $d = 2^a p^b$ and $d = 2^a pq$, and explicitly record that the general conjecture remains open for arbitrary even $d$ (such as $\omega(d) \ge 4$, or $d = 2^a p^b q^c$ with $\max(b,c) \ge 2$, when some $r \in Y$ satisfies $v_2(r) = a$ and some $r \in Y$ satisfies $v_2(r) \in \{0,1\}$).
+
+{\emergencystretch=2em Verification is layered and explicitly labeled: Theorems~\ref{thm:mod-half} through~\ref{thm:elim} are pure analytical proofs, independently audited by exact integer/rational Python verification (\texttt{verify\_zero\_float.py}, zero-float AST $(0,0,0)$), a $50$-digit \texttt{mpmath} Fourier/Parseval cross-check (\texttt{hp\_check.py}), \texttt{pytest -W error}, and a pure-\texttt{Init} Lean 4.36.0 formalization (\texttt{lean/WildonCoprime.lean}) of $40$ declarations (algebraic lemmas, parity and sign bounds, Parseval factorizations, divisibility and uniqueness steps, and finite kernel-\texttt{decide} certificates for $d \in \{6,10,12,14,18,20,24,30\}$), compiled with warnings as errors and checked by \texttt{leanchecker --fresh} using only subsets of $\{\mathrm{propext}, \mathrm{Classical.choice}, \mathrm{Quot.sound}\}$.\par}
+\end{abstract}
+
+\section{Introduction}
+
+A finite group $K$ is called a \emph{$B$-group} (after Burnside and Wielandt) if every permutation group containing $K$ as a regular subgroup is either imprimitive or $2$-transitive. In his study of Burnside's classical character-theoretic attempts to prove that every cyclic group $C_d$ of composite order is a $B$-group, Wildon~\cite{Wildon2020} introduced a purely arithmetic partition problem defined via Ramanujan sums.
+
+For an integer $d \ge 1$, let $D = \{r \in \Z_{>0} : r \mid d\}$ be its set of positive divisors, and for $r, c \in D$ define the Ramanujan sum
+\begin{equation}\label{eq:ram}
+R_{rc} = \mu\!\left(\frac{r}{\gcd(r,c)}\right)\frac{\varphi(r)}{\varphi(r/\gcd(r,c))}
+= \sum_{i \in \calR(r)} \zeta_d^{ic},
+\end{equation}
+where $\mu$ is the M\"obius function, $\varphi$ is Euler's totient, $\zeta_d = e^{2\pi i/d}$, and $\calR(r) = \{i \in \{0,1,\dots,d-1\} : \gcd(i,d) = d/r\}$ has cardinality $\varphi(r)$. For any subset $X \subseteq D$, let $\sim_X$ be the equivalence relation on $D \setminus \{d\}$ defined by
+\[
+b \sim_X c \iff \sum_{r \in X} R_{rb} = \sum_{r \in X} R_{rc},
+\]
+and let $\calP_X$ be the set of equivalence classes of $\sim_X$. A partition $\calP$ of $D \setminus \{d\}$ is \emph{coprime} if $\gcd(C) = 1$ for every $C \in \calP$. Similarly, for a positive integer modulus $M$, let $\calP_X^{(M)}$ be the coarsening of $\calP_X$ induced by $c \mapsto \sum_{r \in X} R_{rc} \pmod{M}$.
+
+\medskip
+\noindent\textbf{Conjecture (Wildon~\cite{Wildon2020}, Conjecture~6.3 in arXiv~v2, label \texttt{conj:coprime}).}
+\emph{Let $d \ge 2$ be even, and let $X \subseteq D$ contain $2$. The partition $\calP_X$ of $D \setminus \{d\}$ is coprime if and only if $X = D \setminus \{1\}$ or $X = D$.}
+
+\medskip
+The ($\Leftarrow$) direction is immediate since $\sum_{r \in D} R_{rc} = 0$ for all $c \in D \setminus \{d\}$ and $R_{1c} = 1$ for all $c \in D$. Wildon~\cite[Proposition~6.5, arXiv~v2]{Wildon2020} proved the ($\Rightarrow$) direction when $d = 2^n$, $d = 2^n p$, or $d = 2p^n$ ($n \in \N$, $p$ an odd prime), verified it computationally for all even $d \le 600$, and showed that it implies Burnside's method proves $C_d$ is a $B$-group for every composite even $d$. (Throughout, section and result numbers cited for~\cite{Wildon2020} refer to the arXiv~v2 preprint.)
+
+\subsection{Complement reformulation}
+
+Because $\sum_{r \in D} R_{rc} = 0$ and $R_{1c} = 1$ for all $c \in D \setminus \{d\}$, adding or removing $1$ does not alter $\calP_X$ or $\calP_X^{(M)}$, and passing to the complement $Y = D \setminus (X \cup \{1\})$ gives
+\[
+S_Y(c) := \sum_{r \in Y} R_{rc} = -\sum_{r \in X \cup \{1\}} R_{rc} \qquad \text{for all } c \in D \setminus \{d\}.
+\]
+Hence $\calP_X = \calP_Y$ and $\calP_X^{(M)} = \calP_Y^{(M)}$ on $D \setminus \{d\}$. The nontrivial ($\Rightarrow$) direction of Wildon's conjecture is therefore equivalent to the assertion that \emph{for every nonempty $Y \subseteq D \setminus \{1,2\}$, the partition $\calP_Y$ of $D \setminus \{d\}$ is not coprime}. We write $\Phi(Y) := \sum_{r \in Y} \varphi(r) = S_Y(d) > 0$ for nonempty $Y$.
+
+\subsection{Main results}
+
+Throughout, write an even integer $d \ge 2$ uniquely as $d = 2^a m$ with $a \ge 1$ and $m \ge 1$ odd, and denote $D_m = \{s \in D : 2 \nmid s\}$ (the odd divisors of $d$) and $E = \{c \in D \setminus \{d\} : 2 \mid c\}$.
+
+\begin{theorem}[Exact modulo-$d/2$ classification]\label{thm:mod-half}
+Let $d = 2^a m$ ($a \ge 1$, $m \ge 1$ odd) be even, and let $Y \subseteq D \setminus \{1,2\}$. The residue $S_Y(c) \pmod{d/2}$ is constant on $D \setminus \{d\}$ if and only if one of the following holds:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $Y = \emptyset$;
+\item $a = 1$, $m > 1$, and $Y = D_m \setminus \{1\}$, in which case $S_Y(m) = m - 1$ and $S_Y(c) = -1$ for all $c \in D \setminus \{m, d\}$;
+\item $a \ge 2$, and $Y = \{2^a s : s \mid m\}$, in which case $S_Y(d/2) = -d/2$, $S_Y(d) = d/2$, and $S_Y(c) = 0$ for all $c \in D \setminus \{d/2, d\}$.
+\end{enumerate}
+In particular, if $Y \neq \emptyset$, then $\calP_Y$ is not coprime, and $S_Y(c) \pmod{d}$ is never constant on $D \setminus \{d\}$.
+\end{theorem}
+
+Theorem~\ref{thm:mod-half} reduces Wildon's conjecture in full generality to the following single modular question: for even $d \ge 2$ and $Y \subseteq D \setminus \{1,2\}$, if $\calP_Y^{(d/2)}$ is coprime, must $S_Y(c) \pmod{d/2}$ be constant on $D \setminus \{d\}$? (Exhaustive exact verification confirms zero nonconstant coprime partitions modulo $d/2$ for all tested degrees up to $d = 462$; see Section~\ref{sec:comp}.)
+
+\begin{theorem}[Complete resolution for $d = 2^a p^b$]\label{thm:2apb}
+Let $a \ge 1$, $b \ge 0$, and let $p$ be an odd prime. Let $d = 2^a p^b$ and $Y \subseteq D \setminus \{1,2\}$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $b \ge 1$ and the modulo-$2$ coarsening $\calP_Y^{(2)}$ is coprime, then $S_Y(c) \equiv 0 \pmod{2}$ for all $c \in D \setminus \{d\}$; equivalently, for every $0 \le j \le b$, we have $p^j \in Y \iff 2p^j \in Y$.
+\item For all $a \ge 1$ and $b \ge 0$, if $\calP_Y$ is coprime, then $Y = \emptyset$. Thus Wildon's conjecture holds unconditionally for all $d = 2^a p^b$.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:2apb} unifies and strictly generalizes all three parts of Wildon~\cite[Proposition~6.5, arXiv~v2]{Wildon2020} ($d = 2^n$, $d = 2^n p$, and $d = 2p^n$) to all two-prime even integers, while replacing the modulo-$p^n$ argument of Wildon's part (iii) by a six-line parity proof.
+
+\begin{theorem}[Complete resolution for $d = 2^a pq$]\label{thm:2apq}
+Let $a \ge 1$ and let $p, q$ be distinct odd primes. Let $d = 2^a pq$ and $Y \subseteq D \setminus \{1,2\}$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $\calP_Y$ is coprime, then $Y = \emptyset$. Thus Wildon's conjecture holds unconditionally for all $d = 2^a pq$.
+\item Moreover, if $a = 1$ (so $d = 2pq$) and $p < q$, then there is no nonempty $Y \subseteq D \setminus \{1,2\}$ for which $\calP_Y^{(q)}$ is coprime and nonconstant.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Universal elimination laws for arbitrary even $d$]\label{thm:elim}
+Let $d = 2^a m$ ($a \ge 1$, $m \ge 1$ odd) be even, and let $Y \subseteq D \setminus \{1,2\}$ be nonempty. In each of the following cases, $\calP_Y$ is not coprime:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \emph{(Purely odd support.)} $Y \subseteq D_m \setminus \{1\}$. In fact, every element in the equivalence class of $m$ in $D \setminus \{d\}$ is divisible by $\rad(\lcm(Y)) > 1$.
+\item \emph{(Purely $4$-divisible support.)} $Y \subseteq \{r \in D : 4 \mid r\}$.
+\item \emph{(Missing top $2$-power.)} $a \ge 2$, $Y$ contains at least one even divisor, and $Y$ contains no divisor divisible by $2^a$. Setting $e_{\max} = \max_{r \in Y} v_2(r) \in \{1, \dots, a-1\}$, we have $S_Y(2^{e_{\max}} m) > \max_{u \mid m} S_Y(u)$ (and strictly greater than $\max_{u \mid m} |S_Y(u)|$ whenever $e_{\max} \ge 2$), so $S_Y(2^{e_{\max}} m) \notin S_Y(D_m)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Cyclic $B$-groups via Burnside's method]\label{cor:bgroups}
+By Wildon's reduction~\cite[Section~6.5, arXiv~v2]{Wildon2020}, Theorems~\ref{thm:2apb} and~\ref{thm:2apq} imply that Burnside's character-theoretic method establishes that $C_d$ is a $B$-group for every composite even $d = 2^a p^b$ ($a \ge 1$, $b \ge 0$, $p$ an odd prime, $d \ge 4$) and every $d = 2^a pq$ ($a \ge 1$, distinct odd primes $p, q$).
+\end{corollary}
+
+\begin{remark}[Scope and open remainder]
+We do \emph{not} resolve Wildon's conjecture for all even $d \ge 2$. The remaining open cases are even integers with $\omega(d) \ge 4$, or with $\omega(d) = 3$ and $d = 2^a p^b q^c$ satisfying $\max(b, c) \ge 2$, when $Y$ contains at least one divisor with $v_2(r) = a$, at least one divisor with $v_2(r) \in \{0,1\}$, and is not among the families of Theorem~\ref{thm:mod-half}(ii) or~(iii).
+\end{remark}
+
+\section{Preliminaries}
+
+We recall the standard tensor factorization and orthogonality of the Ramanujan matrix $R(d) = (R_{rc})_{r,c \in D}$ (see~\cite[Lemma~6.4, arXiv~v2]{Wildon2020}). If $d = \prod_{i=1}^s p_i^{a_i}$ is the prime factorization of $d$, then
+\[
+R(d) = R(p_1^{a_1}) \otimes \cdots \otimes R(p_s^{a_s}),
+\]
+where for a prime power $p^a$ and $0 \le e, f \le a$,
+\begin{equation}\label{eq:ram-pp}
+R(p^a)_{p^e, p^f} = \begin{cases}
+1 & \text{if } e = 0, \\
+0 & \text{if } e \ge 1 \text{ and } f < e - 1, \\
+-p^{e-1} & \text{if } e \ge 1 \text{ and } f = e - 1, \\
+(p - 1) p^{e-1} & \text{if } e \ge 1 \text{ and } f \ge e.
+\end{cases}
+\end{equation}
+From~\eqref{eq:ram-pp} we immediately record the following elementary facts (formalized over $\N$ and $\Z$ in \texttt{lean/WildonCoprime.lean}):
+
+\begin{lemma}[Parity and extremal bounds]\label{lem:basic}
+For any prime $p$ and integers $e, f \ge 0$:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $R(2^a)_{2^e, 2^f} \equiv 1 \pmod{2}$ if $e \le 1$, and $R(2^a)_{2^e, 2^f} \equiv 0 \pmod{2}$ if $e \ge 2$.
+\item If $p$ is odd and $e \ge 1$, then $R(p^a)_{p^e, p^f} \equiv 1 \pmod{2}$ if $f + 1 = e$, and $R(p^a)_{p^e, p^f} \equiv 0 \pmod{2}$ otherwise.
+\item If $p$ is odd and $e \ge 1$, then $2 R(p^a)_{p^e, p^f} \ge -\varphi(p^e)$, and hence $R(p^a)_{p^e, p^f} > -\varphi(p^e)$.
+\item For all $r, c \in D$, we have $R_{rc} \le \varphi(r)$, with strict inequality $R_{rc} < \varphi(r)$ whenever $r \nmid c$. Moreover, if $s > 1$ is odd and $u \ge 1$, then $|R_{su}| \le \varphi(s)$ and $R_{su} > -\varphi(s)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Parts (a) and (b) follow directly from~\eqref{eq:ram-pp} since $p^{e-1}$ is odd and $p - 1$ is even for odd $p$, while $2^{e-1}$ is even for $e \ge 2$. For (c), the only negative entry is $-p^{e-1}$, and $2p^{e-1} \le (p-1)p^{e-1} = \varphi(p^e)$ for $p \ge 3$; since $\varphi(p^e) > 0$, this gives $R(p^a)_{p^e,p^f} > -\varphi(p^e)$. For (d), write $q = r/\gcd(r,c)$; then $|R_{rc}| = |\mu(q)|\varphi(r)/\varphi(q) \le \varphi(r)$, with equality $R_{rc} = \varphi(r)$ iff $q = 1$, i.e. $r \mid c$. If $s > 1$ is odd, then any divisor $q > 1$ of $s$ is odd and satisfies $\varphi(q) \ge 2$, so $|R_{su}| \le \varphi(s)/2 < \varphi(s)$ whenever $s \nmid u$; when $s \mid u$, $R_{su} = \varphi(s) > -\varphi(s)$.
+\end{proof}
+
+\begin{lemma}[Dual orthogonality and basic coprimality consequence]\label{lem:orth}
+For any $Y \subseteq D \setminus \{1,2\}$:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\displaystyle\sum_{c \in D} \varphi(d/c)\, S_Y(c) = 0$, and therefore $\displaystyle\sum_{c \in D \setminus \{d\}} \varphi(d/c)\, S_Y(c) = -\Phi(Y)$.
+\item If $\calP_Y$ is coprime, then for every even $c \in E = \{c \in D \setminus \{d\} : 2 \mid c\}$, there exists an odd divisor $u \in D_m$ such that $S_Y(c) = S_Y(u)$; that is, $S_Y(E) \subseteq S_Y(D_m)$.
+\item In particular, if $S_Y(D_m) = \{0\}$ and $\calP_Y$ is coprime, then $Y = \emptyset$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), grouping the character sum $\sum_{j=0}^{d-1} \zeta_d^{ij} = 0$ (valid for $i \not\equiv 0 \pmod d$) by $c = \gcd(d,j)$, each $c \in D$ occurs exactly $\varphi(d/c)$ times, so $\sum_{c \in D} \varphi(d/c) R_{rc} = 0$ for every $r \in D \setminus \{1\}$. Summing over $r \in Y$ yields the identity, and separating $c = d$ (where $\varphi(1) = 1$ and $S_Y(d) = \Phi(Y)$) gives the second equality. For (b), any class in $\calP_Y$ containing an even divisor cannot consist solely of even divisors (else its $\gcd$ is divisible by $2$), so it must contain some $u \in D_m$. For (c), parts (b) and (a) give $0 = -\Phi(Y)$, so $Y = \emptyset$ since $\varphi(r) > 0$ for all $r$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:mod-half} (\texorpdfstring{Modulo-$d/2$}{Modulo-d/2} Classification)}
+
+Write $d = 2^a m$ ($a \ge 1$, $m \ge 1$ odd) and set $M = d/2$. Let $U = \bigsqcup_{r \in Y} \calR(r) \subseteq \Z/d\Z$, and set $s = |U| = \Phi(Y)$. Because $Y \subseteq D \setminus \{1,2\}$, we have $0 \notin U$ and $d/2 \notin U$, so $0 \le s \le d - 2$. For every $j \in \{0,1,\dots,d-1\}$, the discrete Fourier transform of the indicator $\mathbf{1}_U$ satisfies
+\[
+\widehat{\mathbf{1}_U}(j) = \sum_{x \in U} \zeta_d^{jx} = S_Y(\gcd(d, j)),
+\]
+with $\widehat{\mathbf{1}_U}(0) = s$. In particular, by standard Fourier analysis on $\Z/d\Z$,
+\begin{equation}\label{eq:fourier-sums}
+\sum_{j=1}^{d-1} \widehat{\mathbf{1}_U}(j) = d\,\mathbf{1}_U(0) - s = -s,
+\qquad
+\sum_{j=1}^{d-1} \widehat{\mathbf{1}_U}(j)^2 = d s - s^2.
+\end{equation}
+Notice also that $U$ is invariant under multiplication by $(\Z/d\Z)^\times$, so $\widehat{\mathbf{1}_U}(uj) = \widehat{\mathbf{1}_U}(j)$ for all $u \in (\Z/d\Z)^\times$. The unique nonzero element of $\Z/d\Z$ fixed by all units is $j = d/2$: indeed, taking $u = -1$ gives $-j \equiv j \pmod d$, so $2j \equiv 0 \pmod d$, forcing $j = d/2$.
+
+\medskip
+\noindent\emph{Sufficiency.}
+If $Y = \emptyset$, then $S_Y \equiv 0$. If $a = 1$, $m > 1$, and $Y = D_m \setminus \{1\}$, then $U = \{x \in \Z/d\Z : 2 \mid x\} \setminus \{0\}$, so for $c \in D$:
+\[
+S_Y(c) = \sum_{\substack{i=0 \\ 2 \mid i}}^{2m-1} \zeta_{2m}^{ic} - 1 = \sum_{t=0}^{m-1} \zeta_m^{tc} - 1 =
+\begin{cases}
+m - 1 & \text{if } m \mid c, \\
+-1 & \text{if } m \nmid c,
+\end{cases}
+\]
+which is identically $-1 \pmod{m = d/2}$. If $a \ge 2$ and $Y = \{2^a s : s \mid m\}$, then $U = \{x \in \Z/d\Z : 2 \nmid x\}$ (note $d/2$ is even so $d/2 \notin U$), and for $c \in D$:
+\[
+S_Y(c) = \sum_{i=0}^{d-1} \zeta_d^{ic} - \sum_{t=0}^{m \cdot 2^{a-1}-1} \zeta_{d/2}^{tc} =
+\begin{cases}
+d/2 & \text{if } c = d, \\
+-d/2 & \text{if } c = d/2, \\
+0 & \text{otherwise},
+\end{cases}
+\]
+which is identically $0 \pmod{d/2}$.
+
+\medskip
+\noindent\emph{Necessity.}
+Assume $S_Y(c) \equiv v_0 \pmod{M}$ for all $c \in D \setminus \{d\}$, where $v_0 \in \{0, 1, \dots, M-1\}$. Since $\widehat{\mathbf{1}_U}(j) = S_Y(\gcd(d,j))$ and $\gcd(d,j) < d$ for $1 \le j \le d-1$, we have $\widehat{\mathbf{1}_U}(j) \equiv v_0 \pmod M$ for all $1 \le j \le d-1$. Summing over $1 \le j \le d-1$ and using~\eqref{eq:fourier-sums} gives
+\[
+-s = \sum_{j=1}^{d-1} \widehat{\mathbf{1}_U}(j) \equiv (d - 1) v_0 \equiv -v_0 \pmod M,
+\]
+so $s \equiv v_0 \pmod M$. Since $0 \le s \le d - 2 = 2M - 2$, there are exactly two cases.
+
+\medskip
+\noindent\emph{Case 1: $s = v_0 \in \{0, \dots, M-1\}$.}
+For every $1 \le j \le d-1$, the trivial bound gives $|\widehat{\mathbf{1}_U}(j)| \le s = v_0 < M$. Since $\widehat{\mathbf{1}_U}(j) \equiv v_0 \pmod M$, the only possible values of $\widehat{\mathbf{1}_U}(j)$ are $v_0$ and $v_0 - M$. Let $k \in \{0, \dots, d-1\}$ be the number of indices $j \in \{1, \dots, d-1\}$ for which $\widehat{\mathbf{1}_U}(j) = v_0 - M$. Then~\eqref{eq:fourier-sums} yields
+\[
+(d - 1) v_0 - k M = -v_0 \implies d v_0 = k M = \frac{kd}{2} \implies k = 2 v_0.
+\]
+Substituting $k = 2v_0$ and $s = v_0$ into the second identity of~\eqref{eq:fourier-sums} gives
+\[
+(d - 1) v_0^2 + k M^2 - k d v_0 = d v_0 - v_0^2.
+\]
+With $d = 2M$ and $k = 2v_0$, the difference between the left- and right-hand sides factors identically as
+\[
+d v_0 (M - 1 - v_0) = 0
+\]
+(formalized in Lean: \texttt{thm1\_parseval\_case1\_factor} and \texttt{thm1\_parseval\_case1\_roots}). Thus either $v_0 = 0$ or $v_0 = M - 1$.
+\begin{itemize}
+\item If $v_0 = 0$, then $s = 0$, so $U = \emptyset$ and $Y = \emptyset$ (outcome (i)).
+\item If $v_0 = M - 1$ (which requires $M \ge 2$, since $M = 1$ gives $v_0 = 0$), then $s = M - 1$ and $k = 2M - 2 = d - 2$. Hence exactly one index $j_0 \in \{1, \dots, d-1\}$ satisfies $\widehat{\mathbf{1}_U}(j_0) = v_0 = M - 1 = |U|$, while the remaining $d - 2$ indices satisfy $\widehat{\mathbf{1}_U}(j) = -1$. By $(\Z/d\Z)^\times$-invariance of $\widehat{\mathbf{1}_U}$, we must have $j_0 = d/2$. Now $\sum_{x \in U} (-1)^x = |U|$ forces every $x \in U$ to be even. Since $0, d/2 \notin U$ and there are $M - 1$ nonzero even residues in $\Z/d\Z$ in total, $d/2$ cannot be even (otherwise at most $M - 2$ even residues would be available for $U$). Thus $a = 1$, $m = M > 1$, and $U = \{x \in \Z/d\Z \setminus \{0\} : 2 \mid x\}$, i.e., $Y = D_m \setminus \{1\}$ (outcome (ii)).
+\end{itemize}
+
+\medskip
+\noindent\emph{Case 2: $s = v_0 + M$ with $0 \le v_0 \le M - 2$.}
+Consider the complement $U^c = (\Z/d\Z) \setminus U$, which contains both $0$ and $d/2$ and has cardinality $s' := d - s = M - v_0 \in \{2, \dots, M\}$. For every $1 \le j \le d-1$, we have $\widehat{\mathbf{1}_{U^c}}(j) = -\widehat{\mathbf{1}_U}(j) \equiv -v_0 \equiv M - v_0 = s' \pmod M$, and $|\widehat{\mathbf{1}_{U^c}}(j)| \le s' \le M$. Hence $\widehat{\mathbf{1}_{U^c}}(j) \in \{s', s' - M\}$ for all $1 \le j \le d-1$. Because $0 \in U^c$, the analogue of~\eqref{eq:fourier-sums} for $U^c$ reads
+\[
+\sum_{j=1}^{d-1} \widehat{\mathbf{1}_{U^c}}(j) = d - s', \qquad
+\sum_{j=1}^{d-1} \widehat{\mathbf{1}_{U^c}}(j)^2 = d s' - (s')^2.
+\]
+Let $k$ be the number of indices $j \in \{1, \dots, d-1\}$ with $\widehat{\mathbf{1}_{U^c}}(j) = s' - M$. Then $(d - 1) s' - k M = d - s'$, giving $k M = d(s' - 1)$ and thus $k = 2s' - 2$. Substituting $k = 2s' - 2$ into Parseval's identity yields
+\[
+(d - 1)(s')^2 + k M^2 - k d s' - (d s' - (s')^2) = d (s' - 1)(M - s') = 0
+\]
+(formalized in Lean: \texttt{thm1\_parseval\_case2\_factor} and \texttt{thm1\_parseval\_case2\_roots}). Since $s' \ge 2$, we cannot have $s' = 1$, so $s' = M$. Therefore $s = M$, $v_0 = 0$, and $k = 2M - 2 = d - 2$. Thus exactly one index $j_0 \in \{1, \dots, d-1\}$ satisfies $\widehat{\mathbf{1}_U}(j_0) = -M = -|U|$ (and the other $d - 2$ indices satisfy $\widehat{\mathbf{1}_U}(j) = 0$). By $(\Z/d\Z)^\times$-invariance, $j_0 = d/2$. Since $\sum_{x \in U} (-1)^x = -|U|$ and $|U| = M$, $U$ must be the set of all odd residues in $\Z/d\Z$. As $d/2 \notin U$, $d/2$ must be even, so $a \ge 2$ and $Y = \{2^a s : s \mid m\}$ (outcome (iii)).
+
+Finally, in outcome (ii), $S_Y(m) = m - 1$ is distinct from $S_Y(c) = -1$ for all other $c \in D \setminus \{d\}$, so $\{m\}$ is a singleton class with $\gcd = m > 1$, and $m - 1 \not\equiv -1 \pmod{2m}$. In outcome (iii), $S_Y(d/2) = -d/2$ is distinct from $S_Y(c) = 0$ for all other $c \in D \setminus \{d\}$, so $\{d/2\}$ is a singleton class with $\gcd = d/2 > 1$, and $-d/2 \not\equiv 0 \pmod{d}$. Thus neither nonempty outcome is coprime or constant modulo $d$. \hfill $\square$
+
+\begin{remark}
+The zero-class case $v_0 = 0$ admits an even shorter direct bound: writing $\widehat{\mathbf{1}_U}(j) = M t_j$ with $t_j \in \Z$, Parseval gives $d^2 \sum_{j=1}^{d-1} t_j^2 = 4s(d-s) \le d^2$ (Lean: \texttt{thm1\_amgm\_bound} and \texttt{thm1\_parseval\_zero\_class}), immediately forcing $\sum t_j^2 \le 1$.
+\end{remark}
+
+\section{Proof of Theorem~\ref{thm:2apb} (All \texorpdfstring{$d = 2^a p^b$}{d = 2\^a p\^b})}
+
+Let $d = 2^a p^b$ with $a \ge 1$, $b \ge 0$, and $p$ an odd prime, and let $Y \subseteq D \setminus \{1,2\}$.
+
+\medskip
+\noindent\emph{Case $b = 0$ ($d = 2^a$).}
+Here $D_m = \{1\}$. For every $e \ge 2$, equation~\eqref{eq:ram-pp} gives $R(2^a)_{2^e, 1} = 0$, so $S_Y(1) = 0$, i.e. $S_Y(D_m) = \{0\}$. By Lemma~\ref{lem:orth}(c), if $\calP_Y$ is coprime then $Y = \emptyset$.
+
+\medskip
+\noindent\emph{Case $b \ge 1$ ($d = 2^a p^b$).}
+Write $y_{e,j} = 1$ if $2^e p^j \in Y$ and $0$ otherwise ($0 \le e \le a$, $0 \le j \le b$); by hypothesis $y_{0,0} = y_{1,0} = 0$, so the $j = 0$ terms vanish in the sum below (where Lemma~\ref{lem:basic}(b) applies to $j \ge 1$). By tensor factorization and Lemma~\ref{lem:basic}(a) and~(b), for every $0 \le f \le a$ and $0 \le \ell \le b$,
+\[
+S_Y(2^f p^\ell) = \sum_{e=0}^a \sum_{j=0}^b y_{e,j}\, R(2^a)_{2^e, 2^f}\, R(p^b)_{p^j, p^\ell}
+\equiv
+\begin{cases}
+0 \pmod{2} & \text{if } \ell = b, \\
+y_{0,\ell+1} + y_{1,\ell+1} \pmod{2} & \text{if } 0 \le \ell < b.
+\end{cases}
+\]
+Note that $S_Y(2^f p^\ell) \pmod{2}$ is independent of $f$. Suppose $\calP_Y^{(2)}$ is coprime. Since $p^b \in D \setminus \{d\}$ satisfies $S_Y(p^b) \equiv 0 \pmod{2}$, the even parity class is nonempty. Every column $2^f p^\ell$ with $\ell \ge 1$ is divisible by $p$, so coprimality of the even parity class forces some column with $\ell = 0$ to lie in it; hence $S_Y(2^f \cdot 1) \equiv 0 \pmod{2}$ for all $0 \le f \le a$. Consequently, the odd parity class (if nonempty) contains only columns with $\ell \ge 1$, all divisible by $p$, contradicting coprimality. Therefore $S_Y(2^f p^\ell) \equiv 0 \pmod{2}$ for all $0 \le \ell \le b$ (Lean: \texttt{thm2\_mod2\_forces\_all\_false} and \texttt{thm2\_pair\_equality}).
+
+For every $0 \le \ell < b$, this gives $y_{0,\ell+1} + y_{1,\ell+1} \equiv 0 \pmod{2}$. Since $y_{e,j} \in \{0,1\}$, we conclude that $y_{0,j} = y_{1,j}$ for all $0 \le j \le b$ (combining with $y_{0,0} = y_{1,0} = 0$). This proves (i).
+
+For (ii), if $\calP_Y$ is coprime, then $\calP_Y^{(2)}$ is coprime, so $y_{0,j} = y_{1,j}$ for all $0 \le j \le b$. For every odd divisor $p^\ell \in D_m$, we have $R(2^a)_{2^e, 1} = 0$ for $e \ge 2$, $R(2^a)_{1,1} = 1$, and $R(2^a)_{2,1} = -1$, so
+\[
+S_Y(p^\ell) = \sum_{j=0}^b (y_{0,j} - y_{1,j})\, R(p^b)_{p^j, p^\ell} = 0.
+\]
+Hence $S_Y(D_m) = \{0\}$, and Lemma~\ref{lem:orth}(c) gives $Y = \emptyset$. \hfill $\square$
+
+\section{Proof of Theorem~\ref{thm:2apq} (All \texorpdfstring{$d = 2^a pq$}{d = 2\^a pq})}
+
+Let $d = 2^a pq$ with $a \ge 1$ and distinct odd primes $p, q$. Without loss of generality assume $3 \le p < q$. Let $Y \subseteq D \setminus \{1,2\}$, and suppose $\calP_Y$ is coprime. Write $y_r = 1$ if $r \in Y$ and $0$ otherwise (so $y_1 = y_2 = 0$). For each $u \in D_m = \{1, p, q, pq\}$ and each $f \in \{1, \dots, a\}$, define the $2$-layer coefficient
+\begin{equation}\label{eq:Cu}
+C_u(f) := (y_u + y_{2u}) + \sum_{e=2}^{f} 2^{e-1} y_{2^e u} - 2^f y_{2^{f+1} u},
+\end{equation}
+with the convention $y_{2^{a+1} u} = 0$ when $f = a$. Note the exact telescoping recurrence
+\begin{equation}\label{eq:Cu-rec}
+C_u(f + 1) - C_u(f) = 2^{f+1}(y_{2^{f+1} u} - y_{2^{f+2} u}) \qquad (1 \le f \le a - 1).
+\end{equation}
+By tensor factorization, for every $1 \le f \le a$ and $u \in \{1, p, q, pq\}$, we have $S_Y(2^f u) = \sum_{v \in D_m} C_v(f) R_{vu}$, which expands explicitly to:
+\begin{align}
+S_Y(2^f) &= C_1(f) - C_p(f) - C_q(f) + C_{pq}(f), \label{eq:S2f1}\\
+S_Y(2^f p) - S_Y(2^f) &= p\bigl(C_p(f) - C_{pq}(f)\bigr), \label{eq:S2fp}\\
+S_Y(2^f q) - S_Y(2^f) &= q\bigl(C_q(f) - C_{pq}(f)\bigr), \label{eq:S2fq}\\
+S_Y(2^f) + S_Y(2^f pq) - S_Y(2^f p) - S_Y(2^f q) &= pq\, C_{pq}(f). \label{eq:S2fpq}
+\end{align}
+Note that for $f = a$, the divisor $2^a pq = d$ is excluded from $D \setminus \{d\}$, while $2^a, 2^a p, 2^a q \in D \setminus \{d\}$, so \eqref{eq:S2f1}, \eqref{eq:S2fp}, and~\eqref{eq:S2fq} remain valid at $f = a$.
+
+\subsection{\texorpdfstring{Modulo-$2$}{Modulo-2} classification of the odd values}
+
+For $u \in \{p, q, pq\}$, set $\alpha_u = (y_u + y_{2u}) \bmod 2 \in \F_2$ and $\varepsilon_u = y_u - y_{2u} \in \{-1, 0, 1\}$. Since $y_1 = y_2 = 0$, the $v = 1$ terms vanish; by Lemma~\ref{lem:basic}(a) and~(b) applied to $v \in \{p, q, pq\}$, for all $0 \le f \le a$, the parity of $S_Y(2^f u)$ is independent of $f$ and equals:
+\[
+S_Y(2^f \cdot 1) \equiv \alpha_p + \alpha_q + \alpha_{pq}, \quad
+S_Y(2^f p) \equiv \alpha_q, \quad
+S_Y(2^f q) \equiv \alpha_p, \quad
+S_Y(2^f pq) \equiv 0 \pmod{2}.
+\]
+Denote these four parities by $v_1, v_p, v_q, v_{pq} \in \F_2$. Because $\calP_Y^{(2)}$ is coprime:
+\begin{itemize}
+\item The class of $pq$ (value $0 \pmod 2$) cannot consist solely of divisors divisible by $p$ or $q$, so we cannot have $\alpha_p = \alpha_q = \alpha_{pq} = 1$ (which would give $v_1 = v_p = v_q = 1$).
+\item We cannot have $(\alpha_p, \alpha_q) = (0, 1)$ (else $v_p = 1$ while $v_1 = v_q = v_{pq} = 0$, so the odd parity class is contained in $\{2^f p\}$ and has $\gcd \ge p$) nor $(\alpha_p, \alpha_q) = (1, 0)$ (else the odd parity class is contained in $\{2^f q\}$ and has $\gcd \ge q$).
+\item If $(\alpha_p, \alpha_q) = (1, 1)$, then $\alpha_{pq} = 0$ (since $\alpha_{pq} = 1$ gives $v_1 = v_p = v_q = 1$, leaving the even parity class contained in $\{2^f pq\}$).
+\item If $(\alpha_p, \alpha_q) = (0, 0)$, then $\alpha_{pq} \in \{0, 1\}$.
+\end{itemize}
+Thus exactly three cases arise.
+
+\medskip
+\noindent\textbf{Case 1: $(\alpha_p, \alpha_q, \alpha_{pq}) = (0, 0, 0)$.}
+Then $y_u = y_{2u}$ for all $u \in D_m$, so $S_Y(u) = \sum_{v \in D_m} (y_v - y_{2v}) R_{vu} = 0$ for all $u \in D_m$. By Lemma~\ref{lem:orth}(c), $Y = \emptyset$.
+
+\medskip
+\noindent\textbf{Case 2: $(\alpha_p, \alpha_q, \alpha_{pq}) = (1, 1, 0)$.}
+Here $\varepsilon_p = y_p - y_{2p} \in \{\pm 1\}$, $\varepsilon_q = y_q - y_{2q} \in \{\pm 1\}$, and $y_{pq} = y_{2pq} =: \gamma \in \{0,1\}$. On the four odd divisors $D_m$, the values are
+\[
+S_1 = -\varepsilon_p - \varepsilon_q, \quad
+S_p = \varepsilon_p(p-1) - \varepsilon_q, \quad
+S_q = -\varepsilon_p + \varepsilon_q(q-1), \quad
+S_{pq} = \varepsilon_p(p-1) + \varepsilon_q(q-1).
+\]
+These four integers are pairwise distinct (Lean: \texttt{thm3\_case2\_distinct}): $S_1, S_{pq}$ are even, $S_p, S_q$ are odd, $S_{pq} - S_1 = \varepsilon_p p + \varepsilon_q q \neq 0$ (since $p \neq q$), and $S_p - S_q = \varepsilon_p p - \varepsilon_q q \neq 0$. Moreover, their pairwise differences are
+\begin{equation}\label{eq:c2-diffs}
+S_p - S_1 = \varepsilon_p p, \quad S_p - S_{pq} = -\varepsilon_q q, \quad
+S_q - S_1 = \varepsilon_q q, \quad S_q - S_{pq} = -\varepsilon_p p.
+\end{equation}
+By Lemma~\ref{lem:orth}(b) and parity, for every $1 \le f \le a - 1$ we have $S_Y(2^f), S_Y(2^f pq) \in \{S_1, S_{pq}\}$ and $S_Y(2^f p), S_Y(2^f q) \in \{S_p, S_q\}$; for $f = a$, we still have $S_Y(2^a) \in \{S_1, S_{pq}\}$ and $S_Y(2^a p), S_Y(2^a q) \in \{S_p, S_q\}$.
+
+\emph{Subcase 2a: $a = 1$ ($d = 2pq$).}
+Here $C_1(1) = 0$, $C_p(1) = C_q(1) = 1$, and $C_{pq}(1) = 2\gamma$, so $S_Y(2) = -2 + 2\gamma$, $S_Y(2p) = S_Y(2) + p(1 - 2\gamma)$, and $S_Y(2q) = S_Y(2) + q(1 - 2\gamma)$.
+\begin{itemize}
+\item If $\gamma = 0$: then $S_Y(2) = -2$, $S_Y(2p) = p - 2$, $S_Y(2q) = q - 2$. Checking $S_Y(2) = -2 \in \{S_1, S_{pq}\}$: if $(\varepsilon_p, \varepsilon_q) = (1,1)$, then $S_Y(2u) = S_u$ for $u \in \{1,p,q\}$, so the class of $pq$ is the singleton $\{pq\}$ ($\gcd = pq > 1$), a contradiction. If $(\varepsilon_p, \varepsilon_q) = (1,-1)$, then $S_{pq} = p - q = -2$ requires $q - p = 2$, but then $S_Y(2p) = p - 2 \notin \{p, -q\}$ since $1 \le p - 2 < p$. The other two sign choices give $S_1 \in \{0, 2\}$ and either $S_{pq} = q - p \ge 2$ or $S_{pq} = 2 - p - q \le -6$, neither equal to $-2$.
+\item If $\gamma = 1$: then $S_Y(2) = 0$, $S_Y(2p) = -p$, $S_Y(2q) = -q$. Since $S_{pq} \neq 0$, $S_Y(2) = 0 \in \{S_1, S_{pq}\}$ forces $S_1 = 0$, so $\varepsilon_p = -\varepsilon_q$. If $(\varepsilon_p, \varepsilon_q) = (1,-1)$, then $\{S_p, S_q\} = \{p, -q\}$, and $-p \notin \{p, -q\}$ since $p < q$. If $(\varepsilon_p, \varepsilon_q) = (-1,1)$, then $\{S_p, S_q\} = \{-p, q\}$, and $-q \notin \{-p, q\}$ since $p < q$.
+\end{itemize}
+
+\emph{Subcase 2b: $a \ge 2$.}
+For every $1 \le f \le a - 1$, in~\eqref{eq:S2fpq} we have $|x + y - z - w| \le \max(2p, 2q, p+q) < 3q \le pq$ for all $x, y \in \{S_1, S_{pq}\}$ and $z, w \in \{S_p, S_q\}$ (Lean: \texttt{thm3\_case2\_pq\_bound} and \texttt{thm3\_int\_dvd\_zero\_of\_bound}). Hence $C_{pq}(f) = 0$ for all $1 \le f \le a - 1$. By~\eqref{eq:Cu} and~\eqref{eq:Cu-rec}, $C_{pq}(1) = 2\gamma - 2y_{4pq} = 0$ forces $y_{4pq} = \gamma$, and inductively $y_{2^e pq} = \gamma$ for all $0 \le e \le a$. Thus $C_{pq}(a) = 2^a \gamma$.
+
+Next, for every $1 \le f \le a$, equations~\eqref{eq:S2fp}, \eqref{eq:S2fq}, and~\eqref{eq:c2-diffs} together with $\gcd(p,q) = 1$ (Lean: \texttt{thm3\_coprime\_not\_dvd\_pm\_other}) force
+\[
+C_p(f) - C_{pq}(f) \in \{\pm 1\} \qquad \text{and} \qquad C_q(f) - C_{pq}(f) \in \{\pm 1\}.
+\]
+In particular, for $1 \le f \le a - 1$, we have $C_p(f), C_q(f) \in \{\pm 1\}$. By~\eqref{eq:Cu-rec}, since $2^{f+1} \ge 4$ for all $f \ge 1$ (Lean: \texttt{thm3\_case2\_Cp\_step\_no\_switch}), both $C_p(f)$ and $C_q(f)$ are constant for $1 \le f \le a - 1$, with $y_{2^e p} = (1 - C_p(1))/2$ and $y_{2^e q} = (1 - C_q(1))/2$ for all $2 \le e \le a$.
+
+Moreover, writing $C_p(f) = \sigma_p \varepsilon_p$ and $C_q(f) = \sigma_q \varepsilon_q$ ($\sigma_p, \sigma_q \in \{\pm 1\}$), equation~\eqref{eq:S2fp} shows that $S_Y(2^f) = S_1$ if $\sigma_p = +1$ and $S_Y(2^f) = S_{pq}$ if $\sigma_p = -1$, while~\eqref{eq:S2fq} gives the same equivalence for $\sigma_q$. Hence $\sigma_p = \sigma_q =: \sigma \in \{\pm 1\}$ is constant across all $1 \le f \le a - 1$.
+\begin{itemize}
+\item \emph{Branch $\sigma = +1$.} Here $S_Y(2^f u) = S_u$ for all $1 \le f \le a - 1$ and all $u \in D_m$. From~\eqref{eq:S2f1}, $C_1(f) = 0$ for all $1 \le f \le a - 1$, forcing $y_{2^e} = 0$ for all $2 \le e \le a$ and hence $C_1(a) = 0$. Furthermore, $y_{2^e p} = (1 - \varepsilon_p)/2$ and $y_{2^e q} = (1 - \varepsilon_q)/2$ for all $2 \le e \le a$, so
+\[
+C_p(a) = 2^{a-1} - \varepsilon_p(2^{a-1} - 1), \qquad C_q(a) = 2^{a-1} - \varepsilon_q(2^{a-1} - 1), \qquad C_{pq}(a) = 2^a \gamma.
+\]
+Since $C_p(a) - 2^a \gamma \in \{\pm 1\}$ and $C_q(a) - 2^a \gamma \in \{\pm 1\}$ while $2^{a-1} \ge 2$, the only solutions are:
+  \begin{enumerate}[label=\textup{(\arabic*)}]
+  \item $\varepsilon_p = \varepsilon_q = 1$, $\gamma = 0$: then $C_p(a) = C_q(a) = 1$, $C_{pq}(a) = 0$, so $S_Y(2^a) = -2 = S_1$, $S_Y(2^a p) = p - 2 = S_p$, $S_Y(2^a q) = q - 2 = S_q$. Since $S_1, S_p, S_q, S_{pq}$ are distinct, the equivalence class of $pq$ in $D \setminus \{d\}$ is $\{2^f pq : 0 \le f \le a - 1\}$, which has $\gcd = pq > 1$, a contradiction.
+  \item $\varepsilon_p = \varepsilon_q = -1$, $\gamma = 1$: then $C_p(a) = C_q(a) = 2^a - 1$, $C_{pq}(a) = 2^a$, so $C_p(a) - C_{pq}(a) = -1$ and $S_Y(2^a) = 2 - 2^a$. Here $S_1 = 2 \neq 2 - 2^a$ and $S_{pq} = 2 - p - q$. If $S_Y(2^a) = S_{pq}$, then~\eqref{eq:S2fp} gives $S_Y(2^a p) = S_{pq} - p$, contradicting~\eqref{eq:c2-diffs} because $S_p - S_{pq} = q \neq -p$ and $S_q - S_{pq} = p \neq -p$.
+  \end{enumerate}
+\item \emph{Branch $\sigma = -1$.} Here $S_Y(2^f) = S_{pq}$ for all $1 \le f \le a - 1$, so~\eqref{eq:S2f1} yields
+\[
+C_1(f) = S_{pq} - \varepsilon_p - \varepsilon_q = \varepsilon_p(p - 2) + \varepsilon_q(q - 2) \qquad (1 \le f \le a - 1).
+\]
+At $f = 1$, $C_1(1) = -2y_4 \in \{-2, 0\}$. By $3 \le p < q$, checking the four sign choices gives $\varepsilon_p(p-2) + \varepsilon_q(q-2) \neq 0$ (Lean: \texttt{thm3\_case2\_s\_neg1\_gap}), and the only way it equals $-2$ is when $\varepsilon_p = 1$, $\varepsilon_q = -1$, $q - p = 2$ (twin primes), and $y_4 = 1$. Then $C_p(1) = -1$, $C_q(1) = 1$, and by constancy and~\eqref{eq:Cu-rec}, we have $y_{2^e} = 1$, $y_{2^e p} = 1$, and $y_{2^e q} = 0$ for all $2 \le e \le a$. At $f = a$, this gives $C_1(a) = 2^a - 2$, $C_p(a) = 2^a - 1$, $C_q(a) = 1$, and $C_{pq}(a) = 2^a \gamma$. From $C_p(a) - 2^a \gamma \in \{\pm 1\}$ and $a \ge 2$ we get $\gamma = 1$, whence $S_Y(2^a) = (2^a - 2) - (2^a - 1) - 1 + 2^a = 2^a - 2 > 0$ (Lean: \texttt{thm3\_case2\_twin\_C1\_bound}). Since $\{S_1, S_{pq}\} = \{0, -2\}$, this contradicts $S_Y(2^a) \in \{S_1, S_{pq}\}$.
+\end{itemize}
+
+\medskip
+\noindent\textbf{Case 3: $(\alpha_p, \alpha_q, \alpha_{pq}) = (0, 0, 1)$.}
+Here $y_p = y_{2p}$, $y_q = y_{2q}$, and $\varepsilon := y_{pq} - y_{2pq} \in \{\pm 1\}$. On $D_m$, the values are
+\[
+S_1 = \varepsilon, \qquad S_p = -\varepsilon(p-1), \qquad S_q = -\varepsilon(q-1), \qquad S_{pq} = \varepsilon(p-1)(q-1).
+\]
+These are pairwise distinct (Lean: \texttt{thm3\_case3\_distinct}), and $S_1$ is the unique odd value. By Lemma~\ref{lem:orth}(b) and parity, $S_Y(2^f) = \varepsilon$ for all $1 \le f \le a$, while $S_Y(2^f p), S_Y(2^f q) \in \{S_p, S_q, S_{pq}\}$ for all $1 \le f \le a$ (and $S_Y(2^f pq) \in \{S_p, S_q, S_{pq}\}$ for $1 \le f \le a - 1$). Note that
+\[
+S_p - \varepsilon = -\varepsilon p, \qquad S_q - \varepsilon = -\varepsilon q, \qquad S_{pq} - \varepsilon = \varepsilon(pq - p - q).
+\]
+Because $p$ divides neither $q$ nor $pq - p - q$, equation~\eqref{eq:S2fp} forces $S_Y(2^f p) = S_p$ and $C_p(f) - C_{pq}(f) = -\varepsilon$ for all $1 \le f \le a$. Symmetrically,~\eqref{eq:S2fq} forces $S_Y(2^f q) = S_q$ and $C_q(f) - C_{pq}(f) = -\varepsilon$ for all $1 \le f \le a$.
+
+Substituting into~\eqref{eq:S2f1} yields
+\[
+\varepsilon = S_Y(2^f) = C_1(f) - (C_{pq}(f) - \varepsilon) - (C_{pq}(f) - \varepsilon) + C_{pq}(f) = C_1(f) - C_{pq}(f) + 2\varepsilon,
+\]
+so $C_{pq}(f) - C_1(f) = \varepsilon$ for all $1 \le f \le a$. For $1 \le f \le a - 1$, substituting $C_p(f) = C_q(f) = C_{pq}(f) - \varepsilon$ into~\eqref{eq:S2fpq} gives
+\[
+S_Y(2^f pq) = \varepsilon - \varepsilon p - \varepsilon q + pq\, C_{pq}(f) = S_{pq} + pq\bigl(C_{pq}(f) - \varepsilon\bigr).
+\]
+Since $S_Y(2^f pq) \in \{S_p, S_q, S_{pq}\}$ and $|S_p - S_{pq}| = q(p-1) < pq$, $|S_q - S_{pq}| = p(q-1) < pq$, divisibility by $pq$ forces $C_{pq}(f) = \varepsilon$ (and hence $C_p(f) = C_q(f) = C_1(f) = 0$) for all $1 \le f \le a - 1$.
+
+Now by~\eqref{eq:Cu} and~\eqref{eq:Cu-rec} (applied to $1 \le f \le a - 1$, and trivially vacuous when $a = 1$):
+\begin{itemize}
+\item $y_{2^e} = 0$ for all $2 \le e \le a$, so $C_1(a) = 0$;
+\item $y_{2^e p} = y_p$ and $y_{2^e q} = y_q$ for all $0 \le e \le a$, so $C_p(a) = 2^a y_p$ and $C_q(a) = 2^a y_q$;
+\item $y_{2^e pq} = (1 - \varepsilon)/2$ for all $2 \le e \le a$, so $C_{pq}(a) = 1 + (2^a - 2)(1 - \varepsilon)/2 = 2^{a-1} - \varepsilon(2^{a-1} - 1)$ (which also equals $1$ when $a = 1$).
+\end{itemize}
+Since $C_p(a) - C_{pq}(a) = -\varepsilon$, we obtain $2^a y_p = C_{pq}(a) - \varepsilon = 2^{a-1}(1 - \varepsilon)$, and identically $2^a y_q = 2^{a-1}(1 - \varepsilon)$.
+\begin{itemize}
+\item If $\varepsilon = +1$: then $y_p = y_q = 0$, $C_{pq}(a) = 1$, $S_Y(2^a) = 1 = S_1$, $S_Y(2^a p) = 1 - p = S_p$, $S_Y(2^a q) = 1 - q = S_q$, and $S_Y(2^f u) = S_u$ for all $0 \le f \le a - 1$ and $u \in D_m$. Since $S_1, S_p, S_q, S_{pq}$ are distinct, the equivalence class of $pq$ in $D \setminus \{d\}$ is $\{2^f pq : 0 \le f \le a - 1\}$, which has $\gcd = pq > 1$, a contradiction.
+\item If $\varepsilon = -1$: then $y_p = y_q = 1$, $C_p(a) = C_q(a) = 2^a$, $C_{pq}(a) = 2^a - 1$, and $S_Y(2^a) = -2^a - 2^a + (2^a - 1) = -2^a - 1 < -1 = \varepsilon = S_1$, contradicting $S_Y(2^a) = S_1$.
+\end{itemize}
+This completes the proof of Theorem~\ref{thm:2apq}(i).
+
+\subsection{Proof of Theorem~\ref{thm:2apq}(ii) (\texorpdfstring{modulo-$q$}{modulo-q} rigidity for \texorpdfstring{$d = 2pq$, $p < q$}{d = 2pq, p < q})}
+
+Suppose $d = 2pq$ with $3 \le p < q$ odd primes, and let $Y \subseteq D \setminus \{1,2\}$ be such that $\calP_Y^{(q)}$ is coprime. Since $R_{qr, c} \equiv -R_{r, c} \pmod q$ for all $r \mid 2p$ and all $c \in D$, the residue $S_Y(c) \pmod q$ is independent of $v_q(c)$ and takes at most four values: $u_1 = S_Y(1) \equiv S_Y(q)$, $u_2 = S_Y(2) \equiv S_Y(2q)$, $u_p = S_Y(p) \equiv S_Y(pq)$, and $u_{2p} = S_Y(2p) \pmod q$.
+
+Because $q, 2q, pq$ are divisible by $q$, the class of $pq$ (residue $u_p$) must contain a divisor coprime to $q$, forcing $u_p \in \{u_1, u_2\} \pmod q$. Similarly, the class of $2$ cannot consist solely of even divisors $\{2, 2p, 2q\}$, so it must contain an odd divisor ($1, q, p,$ or $pq$), forcing $u_2 \in \{u_1, u_p\} \pmod q$. Finally, the class of $2p$ cannot be a singleton $\{2p\}$, forcing $u_{2p} \in \{u_1, u_2, u_p\} \pmod q$.
+
+Suppose $\calP_Y^{(q)}$ is nonconstant. If $u_2 \equiv u_p \equiv u_1 \pmod q$, then the class of $2p$ would be isolated unless $u_{2p} \equiv u_1$, making $\calP_Y^{(q)}$ constant. Combined with $u_p \in \{u_1, u_2\}$ and $u_2 \in \{u_1, u_p\}$, we must have
+\[
+u_2 \equiv u_p \not\equiv u_1 \pmod q \qquad \text{and} \qquad u_{2p} \in \{u_1, u_2\} \pmod q.
+\]
+Let $e = y_{2p} + y_{2q} - y_{2pq}$, $b = y_p - y_{2p} - y_{pq} + y_{2pq}$, and $a_0 = y_p + y_{2p} - y_{pq} - y_{2pq}$. Directly from~\eqref{eq:ram-pp},
+\[
+u_2 - u_1 \equiv -2e, \qquad u_p - u_1 \equiv p b, \qquad u_{2p} - u_2 \equiv p a_0 \pmod q,
+\]
+with $a_0 - b = 2(y_{2p} - y_{2pq})$ and $a_0 + b = 2(y_p - y_{pq})$. Set $d_y = y_{2p} - y_{2pq} \in \{-1,0,1\}$, so that $e = y_{2q} + d_y$.
+\begin{itemize}
+\item If $u_{2p} \equiv u_2 \pmod q$, then $q \mid p a_0$. Since $p < q$ are distinct primes and $|a_0| \le 2 < q$, we get $a_0 = 0$, so $b = -2d_y$. The congruence $pb \equiv -2e \pmod q$ divided by $-2$ (valid since $q$ is odd) gives $q \mid ((p-1) d_y - y_{2q})$. If $d_y = 0$, then $y_{2q} = 0$ and $e = 0$, contradicting $u_2 \not\equiv u_1$. If $d_y = \pm 1$, this is impossible for $3 \le p < q$ and $y_{2q} \in \{0,1\}$ (Lean: \texttt{thm3\_modq\_case1\_impossible}).
+\item If $u_{2p} \equiv u_1 \pmod q$, then $p a_0 \equiv 2e \equiv -pb \pmod q$, so $q \mid p(a_0 + b)$. Since $|a_0 + b| = 2|y_p - y_{pq}| \le 2 < q$, we get $a_0 + b = 0$, so $b = -d_y$. The congruence $pb \equiv -2e \pmod q$ gives $q \mid ((p-2) d_y - 2y_{2q})$. If $d_y = 0$, then $y_{2q} = 0$ and $e = 0$, contradiction. If $d_y = \pm 1$, this is impossible since $p \neq 4$ and $3 \le p < q$ (Lean: \texttt{thm3\_modq\_case2\_impossible}).
+\end{itemize}
+Thus no nonconstant coprime $\calP_Y^{(q)}$ exists. \hfill $\square$
+
+\section{Proof of Theorem~\ref{thm:elim} (Universal Elimination Laws)}
+
+Let $d = 2^a m$ ($a \ge 1$, $m \ge 1$ odd) be even, and partition $Y \subseteq D \setminus \{1,2\}$ by $2$-adic valuation as $Y = \bigsqcup_{e=0}^a Y_e$, where $Y_e = \{s \mid m : 2^e s \in Y\}$. Note $1 \notin Y_0$ and $1 \notin Y_1$.
+
+\medskip
+\noindent\emph{Proof of (i).}
+Suppose $Y = Y_0 \subseteq D_m \setminus \{1\}$ is nonempty. For every $r \in Y$ and $c \in D$, Lemma~\ref{lem:basic}(d) gives $R_{rc} \le \varphi(r) = R_{rm}$, with strict inequality whenever $r \nmid c$. Thus $S_Y(m) = \Phi(Y)$. Let $p$ be any prime dividing $\lcm(Y)$, and choose $r_0 \in Y$ with $p \mid r_0$. For any $c \in D \setminus \{d\}$ with $p \nmid c$, we have $r_0 \nmid c$, so $R_{r_0, c} < \varphi(r_0)$ and therefore $S_Y(c) < S_Y(m)$ (Lean: \texttt{thm5\_sum\_lt\_of\_one\_strict}). Hence every element in the equivalence class of $m$ in $D \setminus \{d\}$ is divisible by $p$. Since $p \mid \lcm(Y)$ was arbitrary, the $\gcd$ of that class is divisible by $\rad(\lcm(Y)) > 1$, so $\calP_Y$ is not coprime.
+
+\medskip
+\noindent\emph{Proof of (ii).}
+If $Y = \bigsqcup_{e=2}^a Y_e$, then $R(2^a)_{2^e, 1} = 0$ for all $e \ge 2$, so $S_Y(u) = 0$ for every odd $u \in D_m$. Thus $S_Y(D_m) = \{0\}$, and Lemma~\ref{lem:orth}(c) forces $Y = \emptyset$.
+
+\medskip
+\noindent\emph{Proof of (iii).}
+Assume $a \ge 2$, $Y_a = \emptyset$, and $e_{\max} = \max\{e : Y_e \neq \emptyset\} \in \{1, \dots, a - 1\}$. Then $c^* := 2^{e_{\max}} m \in E \subseteq D \setminus \{d\}$, and for every $2^e s \in Y$ we have $e \le e_{\max}$ and $s \mid m$, so $2^e s \mid c^*$. Hence
+\[
+S_Y(c^*) = \Phi(Y) = \Phi(Y_0) + \Phi(Y_1) + \sum_{e=2}^{e_{\max}} 2^{e-1}\Phi(Y_e).
+\]
+On the other hand, for every odd $u \in D_m$, we have $S_Y(u) = \sum_{s \in Y_0} R_{su} - \sum_{s \in Y_1} R_{su}$.
+\begin{itemize}
+\item If $e_{\max} \ge 2$, then $\sum_{e=2}^{e_{\max}} 2^{e-1} \Phi(Y_e) > 0$, while $|S_Y(u)| \le \Phi(Y_0) + \Phi(Y_1)$ by Lemma~\ref{lem:basic}(d). Thus $S_Y(c^*) > \max_{u \mid m} |S_Y(u)|$ (Lean: \texttt{thm4\_emax\_ge2\_gap}).
+\item If $e_{\max} = 1$, then $Y_1 \neq \emptyset$ and every $s \in Y_1$ is odd with $s > 1$ (since $2 \notin Y$). By Lemma~\ref{lem:basic}(d), $R_{su} > -\varphi(s)$, i.e. $-R_{su} < \varphi(s)$, for every $s \in Y_1$ and $u \in D_m$, while $R_{su} \le \varphi(s)$ for every $s \in Y_0$. Therefore $S_Y(u) < \Phi(Y_0) + \Phi(Y_1) = S_Y(2m)$ for all $u \in D_m$ (Lean: \texttt{thm4\_emax\_eq1\_gap} and \texttt{thm5\_sum\_lt\_of\_one\_strict}).
+\end{itemize}
+In both cases $S_Y(c^*) \notin S_Y(D_m)$, so by Lemma~\ref{lem:orth}(b) the partition $\calP_Y$ is not coprime. \hfill $\square$
+
+\section{Computational Verification}\label{sec:comp}
+
+All computational checks are strictly supplementary to the analytical proofs in Sections~3 through~6. Using pure-Python exact integer/rational arithmetic (\texttt{verify\_zero\_float.py}, AST zero-float tuple $(0,0,0)$), we verify: tensor factorization and dual orthogonality for all $120$ even integers $d \le 240$; Theorem~\ref{thm:mod-half} exhaustively across $21$ degrees ($2{,}859$ subsets, $0$ mismatches) plus exact Parseval identities on $20$ extremal families; Theorem~\ref{thm:2apb} across $24$ degrees ($28{,}575$ nonempty subsets, $0$ failures); Theorem~\ref{thm:2apq} across $9$ degrees ($52{,}407$ nonempty subsets, $0$ failures) plus $240$ symbolic Case~2 parameter tuples for $1 \le a \le 6$ including twin-prime pairs; and Theorems~\ref{thm:elim}(iii) and~(i) across $4{,}586$ and $199$ subsets respectively. Table~\ref{tab:extra} reports additional exhaustive exact checks beyond the proven families (testing exact coprimality, simultaneous extremizer coprimality, and nonconstant modulo-$d/2$ coprimality).
+
+\begin{table}[ht]
+\centering
+\caption{Exact exhaustive zero-float checks on four-prime and higher-exponent even degrees (\texttt{results/verify\_summary.json}). All counts are exact integers; ``n/t'' denotes not tested in \texttt{verify\_zero\_float.py} (skipped when $|D \setminus \{1,2\}| > 14$).}\label{tab:extra}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$d$ & $|D|$ & Nonempty $Y$ & Coprime $\calP_Y$ & Both $\arg\max,\arg\min$ coprime & Nonconst.\ $\calP_Y^{(d/2)}$ \\
+\midrule
+144 & 15 & 8191  & 0 & 0 & 0 \\
+210 & 16 & 16383 & 0 & 0 & 0 \\
+330 & 16 & 16383 & 0 & 0 & 0 \\
+462 & 16 & 16383 & 0 & 0 & 0 \\
+396 & 18 & 65535 & 0 & 0 & n/t \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Separately, \texttt{hp\_check.py} performs a $50$-digit \texttt{mpmath} floating-point cross-check of the Fourier representation $S_Y(j) = \sum_{i \in U} \zeta_d^{ij}$ and Parseval identity~\eqref{eq:fourier-sums} across $10$ representative pairs $(d, Y)$, yielding maximum errors $1.77739 \times 10^{-48}$ (Fourier) and $2.73691 \times 10^{-48}$ (Parseval).
+
+\appendix
+\section{Verification Inventory and Lean 4.36.0 Formalization}
+
+\subsection{Honest separation of proof layers}
+{\sloppy
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item \emph{Pure analytical proofs (Sections~3 through~6):} Theorems~\ref{thm:mod-half}, \ref{thm:2apb}, \ref{thm:2apq}, and~\ref{thm:elim}, plus Lemmas~\ref{lem:basic} and~\ref{lem:orth}. Corollary~\ref{cor:bgroups} combines Theorems~\ref{thm:2apb} and~\ref{thm:2apq} with Wildon's reduction~\cite[Section~6.5, arXiv~v2]{Wildon2020}.
+\item \emph{Exact zero-float and high-precision scripts:} \texttt{verify\_zero\_float.py} (AST zero-float $(0,0,0)$, outputs \texttt{results/verify\_summary.json}), \texttt{hp\_check.py} ($50$-digit \texttt{mpmath}, outputs \texttt{results/hp\_summary.json}), \texttt{tests/test\_wildon\_coprime.py} ($9/9$ tests passing under \texttt{pytest -W error}), and \texttt{check\_tex\_parity.py} (verifying Table~\ref{tab:extra} cells, Section~\ref{sec:comp} counts, and the $40$ Lean declaration names against \texttt{results/}).
+\item \emph{Pure-\texttt{Init} Lean 4.36.0 formalization:} \texttt{lean/WildonCoprime.lean} (zero external imports, zero \texttt{sorry}, zero \texttt{native\_decide}, compiled with \texttt{-DwarningAsError=true}, verified with \texttt{leanchecker --fresh}). This file mechanizes the core algebraic identities, parity and sign lemmas, Parseval factorizations, divisibility and uniqueness steps, and finite kernel-\texttt{decide} certificates listed verbatim below; it does not formalize the full Fourier transform over $\C$ or the permutation-group reduction of~\cite{Wildon2020}.
+\end{enumerate}
+\par}
+
+\subsection{Verbatim list of all \texorpdfstring{$40$}{40} Lean 4.36.0 declarations \texorpdfstring{(\texttt{results/lean\_axioms.txt})}{(results/lean\_axioms.txt)}}
+{\raggedright
+Every declaration in \texttt{WildonCoprime} depends only on a subset of $\{\mathrm{propext}, \mathrm{Classical.choice}, \mathrm{Quot.sound}\}$:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+\item \emph{Zero axioms (2):} \texttt{ramP\_zero\_left}, \texttt{thm2\_mod2\_forces\_all\_false}.
+\item \emph{Subset $\{\mathrm{propext}, \mathrm{Quot.sound}\}$ (20):} \texttt{ramP\_eq\_phiP\_of\_ge}, \texttt{odd\_pow\_mod2}, \texttt{ramP\_odd\_mod2}, \texttt{odd\_ramP\_twice\_ge\_neg\_phiP}, \texttt{odd\_ramP\_strict\_gt\_neg\_phiP}, \texttt{ramP\_lt\_phiP\_when\_lt}, \texttt{int\_sq\_nonneg}, \texttt{thm1\_parseval\_case1\_roots}, \texttt{thm1\_parseval\_case2\_roots}, \texttt{thm2\_pair\_equality}, \texttt{thm2\_sum\_zero\_implies\_empty}, \texttt{thm3\_case2\_distinct}, \texttt{thm3\_int\_dvd\_zero\_of\_bound}, \texttt{thm3\_coprime\_not\_dvd\_pm\_other}, \texttt{thm3\_case2\_s\_neg1\_gap}, \texttt{thm3\_case2\_Cp\_step\_no\_switch}, \texttt{thm3\_modq\_case1\_impossible}, \texttt{thm3\_modq\_case2\_impossible}, \texttt{thm4\_emax\_ge2\_gap}, \texttt{thm4\_emax\_eq1\_gap}.
+\item \emph{Standard $\{\mathrm{propext}, \mathrm{Classical.choice}, \mathrm{Quot.sound}\}$ (18):} \texttt{ramP\_two\_mod2}, \texttt{odd\_ramP\_le\_phiP}, \texttt{thm1\_amgm\_bound}, \texttt{thm1\_parseval\_zero\_class}, \texttt{thm1\_parseval\_case1\_factor}, \texttt{thm1\_parseval\_case2\_factor}, \texttt{thm3\_case2\_pq\_bound}, \texttt{thm3\_case2\_twin\_C1\_bound}, \texttt{thm3\_case3\_distinct}, \texttt{thm5\_sum\_lt\_of\_one\_strict}, \texttt{cert\_wildon\_6}, \texttt{cert\_wildon\_10}, \texttt{cert\_wildon\_12}, \texttt{cert\_wildon\_14}, \texttt{cert\_wildon\_18}, \texttt{cert\_wildon\_20}, \texttt{cert\_wildon\_24}, \texttt{cert\_wildon\_30}.
+\end{itemize}
+\par}
+\emph{Note on exact count:} $2 + 20 + 18 = 40$ declarations audited in \texttt{lean/AuditAxioms.lean} (each line printed verbatim by \texttt{\#print axioms}).
+
+\begin{thebibliography}{9}
+\bibitem{Wildon2020}
+M.~Wildon,
+\emph{Permutation groups containing a regular abelian subgroup: the tangled history of two mistakes of Burnside},
+Math.\ Proc.\ Cambridge Philos.\ Soc.\ \textbf{168}(3) (2020), 613-633.
+arXiv:1705.07502v2 (2017). doi:10.1017/S0305004119000033.
+\end{thebibliography}
+
+\end{document}

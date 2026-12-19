@@ -1,0 +1,6 @@
+{
+  "dps": 50,
+  "cases_checked": 10,
+  "max_fourier_err": "1.77739e-48",
+  "max_parseval_err": "2.73691e-48"
+}
